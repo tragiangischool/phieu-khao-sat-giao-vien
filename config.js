@@ -31,7 +31,7 @@ window.SURVEY_CONFIG = {
   // Tùy chọn gửi dữ liệu (để trống nếu chỉ chạy demo / lưu cục bộ trên trình duyệt)
   // Có thể dán URL Google Apps Script Web App hoặc Formspree/Webhook tại đây
   submission: {
-    webhookUrl: ""
+    webhookUrl: "https://script.google.com/macros/s/AKfycbzFPhuwMPP1HhbnZNfJGj5qm7cnZhoWswiyYwxqgOuvFKk_BO-uPxSI4aN5SDWvNrMh/exec"
   },
 
   // Thang điểm đánh giá (5 mức chuẩn)
