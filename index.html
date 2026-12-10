@@ -39,19 +39,6 @@
             <div class="progress-fill" id="globalProgressFill"></div>
           </div>
         </div>
-
-        <button
-          type="button"
-          class="btn-icon-text"
-          id="openAdminBtn"
-          title="Chỉnh sửa thông tin trường & danh sách giáo viên"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-          <span class="hide-sm">Chỉnh sửa GV</span>
-        </button>
       </div>
     </div>
   </header>
@@ -168,6 +155,39 @@
         </div>
       </div>
     </section>
+    <!-- 4. STATISTICS DASHBOARD VIEW -->
+    <section class="view" id="statsView">
+      <div class="stats-header-card">
+        <div>
+          <span class="teacher-role-tag" id="statsSourceBadge">Đang tải dữ liệu...</span>
+          <h1 class="stats-title">Thống kê kết quả khảo sát</h1>
+          <p class="stats-subtitle" id="statsSubtitle">Tổng hợp điểm đánh giá trung bình và góp ý của Quý phụ huynh</p>
+        </div>
+        <div class="stats-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="backFromStatsBtn">← Quay lại phiếu</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshStatsBtn">Làm mới</button>
+          <button type="button" class="btn btn-primary btn-sm" id="exportStatsCsvBtn">Xuất Excel (.csv)</button>
+        </div>
+      </div>
+
+      <div class="stats-kpi-grid" id="statsKpiGrid"></div>
+
+      <div class="stats-card">
+        <div class="stats-card-header">
+          <h2>Điểm hài lòng trung bình theo giáo viên</h2>
+          <span class="muted-text">Thang điểm tối đa: 10.00</span>
+        </div>
+        <div class="stats-bars" id="statsTeacherBars"></div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-card-header">
+          <h2>Góp ý từ Quý phụ huynh</h2>
+          <span class="teacher-count-pill" id="statsFeedbackCount">0 góp ý</span>
+        </div>
+        <div class="stats-feedback-list" id="statsFeedbackList"></div>
+      </div>
+    </section>
   </main>
 
   <!-- ADMIN / TEACHER EDITOR MODAL -->
@@ -257,7 +277,7 @@
   <!-- Toast notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=20261214"></script>
+  <script src="app.js?v=20261214"></script>
 </body>
 </html>

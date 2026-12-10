@@ -112,7 +112,42 @@ function doPost(e) {
 }
 
 function doGet() {
-  return jsonResponse({ ok: true, message: "Survey webhook is running." });
+  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById("1BmMUisBHUQpkP2ftLt6e5OfWHccfY0UH5B8StNdMDec");
+  var sheet = ss.getSheetByName("TongHop");
+  if (!sheet || sheet.getLastRow() <= 1) {
+    return jsonResponse({ ok: true, rows: [] });
+  }
+
+  var values = sheet.getDataRange().getValues();
+  var headers = values[0];
+  var rows = [];
+
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    var rawTime = row[1];
+    var submittedAt = rawTime instanceof Date
+      ? Utilities.formatDate(rawTime, "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss")
+      : String(rawTime || "");
+
+    var scores = {};
+    for (var c = 5; c < headers.length - 1; c++) {
+      var teacherName = String(headers[c] || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+      var val = row[c];
+      if (teacherName && val !== "" && val !== null && !isNaN(Number(val))) {
+        scores[teacherName] = Number(val);
+      }
+    }
+
+    rows.push({
+      submittedAt: submittedAt,
+      className: String(row[3] || ""),
+      term: String(row[4] || ""),
+      scores: scores,
+      feedback: String(row[headers.length - 1] || "")
+    });
+  }
+
+  return jsonResponse({ ok: true, rows: rows });
 }
 
 function getOrCreateSheet(ss, name, onCreate) {

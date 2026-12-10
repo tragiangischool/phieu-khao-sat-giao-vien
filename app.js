@@ -28,6 +28,9 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.teachers) && parsed.school) {
+          if ((!parsed.submission || !parsed.submission.webhookUrl) && DEFAULT_CONFIG.submission?.webhookUrl) {
+            parsed.submission = { ...(parsed.submission || {}), webhookUrl: DEFAULT_CONFIG.submission.webhookUrl };
+          }
           return parsed;
         }
       }
@@ -125,10 +128,14 @@
   }
 
   function switchView(viewName) {
+    if (viewName !== "stats") {
+      state.prevViewBeforeStats = viewName;
+    }
     state.currentView = viewName;
     $("coverView").classList.toggle("active", viewName === "cover");
     $("surveyView").classList.toggle("active", viewName === "survey");
     $("thankYouView").classList.toggle("active", viewName === "thankyou");
+    $("statsView").classList.toggle("active", viewName === "stats");
     $("globalProgressPill").hidden = viewName !== "survey";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -186,16 +193,15 @@
   }
 
   // Render Stepper
-  function renderStepper() {
+  function renderStepper(shouldScroll = false) {
     const stepper = $("teacherStepper");
     const items = config.teachers.map((t, idx) => {
       const prog = getTeacherProgress(t);
       const isActive = state.currentStep === idx;
       const badgeText = prog.complete ? "✓" : `${prog.answered}/${prog.total}`;
-      const shortName = t.name.split(/\s+/).slice(-2).join(" ");
       return `
         <button type="button" class="step-pill ${isActive ? "active" : ""} ${prog.complete ? "complete" : ""}" data-step="${idx}">
-          <span>${idx + 1}. ${escapeHtml(shortName)}</span>
+          <span>${idx + 1}. ${escapeHtml(t.name)}</span>
           <span class="step-pill-badge">${badgeText}</span>
         </button>
       `;
@@ -205,22 +211,26 @@
     const isFeedbackActive = state.currentStep === feedbackIdx;
     items.push(`
       <button type="button" class="step-pill ${isFeedbackActive ? "active" : ""}" data-step="${feedbackIdx}">
-        <span>Góp ý & Gửi</span>
+        <span>Góp ý</span>
       </button>
     `);
 
     stepper.innerHTML = items.join("");
 
-    // Scroll active pill into view
-    const activePill = stepper.querySelector(".step-pill.active");
-    if (activePill) {
-      activePill.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    // Only scroll the horizontal stepper container itself when changing steps
+    if (shouldScroll) {
+      const activePill = stepper.querySelector(".step-pill.active");
+      const wrap = stepper.parentElement;
+      if (activePill && wrap) {
+        const targetLeft = activePill.offsetLeft - wrap.clientWidth / 2 + activePill.offsetWidth / 2;
+        wrap.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+      }
     }
   }
 
   // Render Active Step
   function renderStep() {
-    renderStepper();
+    renderStepper(true);
     updateGlobalProgressUI();
 
     const container = $("stepContent");
@@ -239,14 +249,9 @@
 
     prevBtn.disabled = state.currentStep === 0;
 
-    if (state.currentStep < totalTeachers - 1) {
+    if (state.currentStep < totalTeachers) {
       nextBtn.style.display = "inline-flex";
-      const nextTeacher = config.teachers[state.currentStep + 1];
-      const nextShort = nextTeacher.name.split(/\s+/).slice(-2).join(" ");
-      nextLabel.textContent = `Tiếp: ${nextShort}`;
-    } else if (state.currentStep === totalTeachers - 1) {
-      nextBtn.style.display = "inline-flex";
-      nextLabel.textContent = "Đến phần Góp ý & Gửi";
+      nextLabel.textContent = "Tiếp tục";
     } else {
       nextBtn.style.display = "none";
     }
@@ -353,7 +358,7 @@
 
     container.innerHTML = `
       <div class="feedback-card">
-        <h2>Góp ý & Hoàn tất khảo sát</h2>
+        <h2>Góp ý & Nộp phiếu</h2>
         <p>${escapeHtml(config.feedbackQuestion.label)}</p>
         <textarea
           id="feedbackTextarea"
@@ -361,18 +366,18 @@
           placeholder="${escapeHtml(config.feedbackQuestion.placeholder)}"
         >${escapeHtml(state.feedback)}</textarea>
 
-        <div class="review-checklist">
-          <h3>Kiểm tra tiến độ đánh giá (${globalProg.answered}/${globalProg.total} tiêu chí)</h3>
-          <div class="review-items">${checklistHtml}</div>
-        </div>
-
-        <div style="margin-top:24px;display:flex;justify-content:flex-end;">
-          <button type="button" class="btn btn-primary btn-lg" id="submitSurveyBtn">
+        <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-primary btn-lg" id="submitSurveyBtn" style="width:100%;">
             ${allReady ? "Gửi phiếu đánh giá" : "Kiểm tra & Gửi phiếu"}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/>
             </svg>
           </button>
+        </div>
+
+        <div class="review-checklist">
+          <h3>Kiểm tra tiến độ đánh giá (${globalProg.answered}/${globalProg.total} tiêu chí)</h3>
+          <div class="review-items">${checklistHtml}</div>
         </div>
       </div>
     `;
@@ -447,12 +452,13 @@
     }
 
     // Optional Webhook
-    if (config.submission && config.submission.webhookUrl) {
+    const webhookUrl = (config.submission && config.submission.webhookUrl) || DEFAULT_CONFIG.submission?.webhookUrl;
+    if (webhookUrl) {
       try {
-        await fetch(config.submission.webhookUrl, {
+        await fetch(webhookUrl, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
       } catch (err) {
@@ -548,7 +554,7 @@
             : `Đã đánh giá ${prog.answered}/${prog.total}`;
         }
       }
-      renderStepper();
+      renderStepper(false);
       updateGlobalProgressUI();
       return;
     }
@@ -663,8 +669,15 @@
             </select>
           </div>
           <div class="field field-full">
-            <label>Hình ảnh giáo viên (đường dẫn file trong thư mục images/ hoặc URL)</label>
-            <input type="text" data-field="avatarUrl" value="${escapeHtml(t.avatarUrl || "")}" placeholder="VD: images/gv-1.jpg hoặc https://..." />
+            <label>Hình ảnh giáo viên (tải ảnh từ máy, đường dẫn images/ hoặc URL)</label>
+            <div class="avatar-upload-row">
+              <div class="avatar-preview-thumb">${renderTeacherAvatarImg(t)}</div>
+              <input type="text" data-field="avatarUrl" value="${escapeHtml(t.avatarUrl || "")}" placeholder="VD: images/gv-1.jpg hoặc https://..." />
+              <label class="btn btn-secondary btn-sm avatar-upload-btn">
+                <span>Chọn ảnh</span>
+                <input type="file" accept="image/*" class="avatar-file-input" hidden />
+              </label>
+            </div>
           </div>
         </div>
         <div class="admin-teacher-controls">
@@ -677,6 +690,51 @@
       )
       .join("");
   }
+
+  function compressImageToDataUrl(file, maxSize = 240, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  $("adminTeacherList").addEventListener("change", async (e) => {
+    if (!e.target.classList.contains("avatar-file-input")) return;
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const row = e.target.closest(".admin-teacher-row");
+    if (!row) return;
+    const idx = Number(row.dataset.idx);
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      state.draftTeachers[idx].avatarUrl = dataUrl;
+      const textInput = row.querySelector('input[data-field="avatarUrl"]');
+      if (textInput) textInput.value = dataUrl;
+      const thumb = row.querySelector(".avatar-preview-thumb");
+      if (thumb) thumb.innerHTML = renderTeacherAvatarImg(state.draftTeachers[idx]);
+      showToast(`Đã tải ảnh cho ${state.draftTeachers[idx].name}! Bấm "Lưu thay đổi" để áp dụng.`);
+    } catch (err) {
+      console.error(err);
+      showToast("Không thể đọc file ảnh này.");
+    }
+  });
 
   $("adminTeacherList").addEventListener("input", (e) => {
     const row = e.target.closest(".admin-teacher-row");
@@ -836,16 +894,221 @@
     });
   });
 
-  $("openAdminBtn").addEventListener("click", openAdminModal);
-  $("closeAdminBtn").addEventListener("click", closeAdminModal);
-  $("cancelAdminBtn").addEventListener("click", closeAdminModal);
-  $("adminModal").addEventListener("click", (e) => {
+  // ---------------- STATISTICS DASHBOARD ----------------
+  let latestStatsRows = [];
+
+  function normalizeLocalResponses() {
+    let local = [];
+    try {
+      local = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESPONSES) || "[]");
+    } catch (_) {}
+    return local.map((r) => {
+      const scores = {};
+      (r.teachers || []).forEach((t) => {
+        scores[t.name] = Number(t.averageScore) || 0;
+      });
+      return {
+        submittedAt: r.submittedAt ? new Date(r.submittedAt).toLocaleString("vi-VN") : "",
+        className: r.className || config.school.className,
+        term: r.term || config.school.term,
+        scores,
+        feedback: r.feedback || ""
+      };
+    });
+  }
+
+  async function loadAndRenderStats() {
+    $("statsSourceBadge").textContent = "Đang tải dữ liệu...";
+    const webhookUrl = (config.submission && config.submission.webhookUrl) || DEFAULT_CONFIG.submission?.webhookUrl;
+
+    let rows = [];
+    let sourceLabel = "Dữ liệu cục bộ trên trình duyệt";
+
+    if (webhookUrl) {
+      try {
+        const res = await fetch(webhookUrl, { method: "GET" });
+        const text = await res.text();
+        const json = JSON.parse(text);
+        if (json && Array.isArray(json.rows)) {
+          rows = json.rows;
+          sourceLabel = "Dữ liệu trực tiếp từ Google Sheets";
+        }
+      } catch (err) {
+        console.warn("Không đọc được từ Google Sheets GET, dùng dữ liệu cục bộ:", err);
+      }
+    }
+
+    if (rows.length === 0 && sourceLabel !== "Dữ liệu trực tiếp từ Google Sheets") {
+      rows = normalizeLocalResponses();
+    }
+
+    latestStatsRows = rows;
+    $("statsSourceBadge").textContent = sourceLabel;
+    renderStatsDashboard(rows);
+  }
+
+  function renderStatsDashboard(rows) {
+    const totalSubmissions = rows.length;
+    const teacherStats = config.teachers.map((t) => {
+      let sum = 0;
+      let count = 0;
+      rows.forEach((r) => {
+        const val = r.scores ? r.scores[t.name] : undefined;
+        if (typeof val === "number" && !Number.isNaN(val)) {
+          sum += val;
+          count++;
+        }
+      });
+      const avg = count > 0 ? sum / count : 0;
+      return { teacher: t, avg, count };
+    });
+
+    const validTeachers = teacherStats.filter((s) => s.count > 0);
+    const overallAvg =
+      validTeachers.length > 0
+        ? (validTeachers.reduce((s, item) => s + item.avg, 0) / validTeachers.length).toFixed(2)
+        : "0.00";
+
+    const topTeacher =
+      validTeachers.length > 0
+        ? validTeachers.reduce((best, cur) => (cur.avg > best.avg ? cur : best), validTeachers[0])
+        : null;
+
+    const feedbacks = rows
+      .filter((r) => r.feedback && String(r.feedback).trim() !== "")
+      .map((r) => ({
+        time: r.submittedAt || "",
+        className: r.className || "",
+        text: String(r.feedback).trim()
+      }));
+
+    $("statsKpiGrid").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng số phiếu đã thu</div>
+        <div class="kpi-value accent">${totalSubmissions}</div>
+        <div class="kpi-sub">${escapeHtml(config.school.className)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Điểm hài lòng trung bình</div>
+        <div class="kpi-value">${overallAvg} / 10</div>
+        <div class="kpi-sub">Tính trên ${config.teachers.length} giáo viên</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Giáo viên điểm cao nhất</div>
+        <div class="kpi-value" style="font-size:18px;padding-top:4px;">${topTeacher ? escapeHtml(topTeacher.teacher.name) : "—"}</div>
+        <div class="kpi-sub">${topTeacher ? `${topTeacher.avg.toFixed(2)} / 10 đ` : "Chưa có dữ liệu"}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ý kiến góp ý</div>
+        <div class="kpi-value">${feedbacks.length}</div>
+        <div class="kpi-sub">Phản hồi chi tiết từ phụ huynh</div>
+      </div>
+    `;
+
+    $("statsTeacherBars").innerHTML = teacherStats
+      .map(({ teacher, avg, count }) => {
+        const pct = Math.min(100, Math.max(0, (avg / 10) * 100));
+        let barColor = "#059669";
+        if (avg < 7) barColor = "#e11d48";
+        else if (avg < 8.5) barColor = "#d97706";
+        else if (avg < 9.2) barColor = "#0d9488";
+
+        return `
+          <div class="stat-bar-row">
+            <div class="stat-teacher-info">
+              <div class="stat-teacher-avatar">${renderTeacherAvatarImg(teacher)}</div>
+              <div style="min-width:0;">
+                <div class="stat-teacher-name">${escapeHtml(teacher.name)}</div>
+                <div class="stat-teacher-role">${escapeHtml(teacher.role)} • ${count} lượt</div>
+              </div>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width:${pct}%;background:${barColor};"></div>
+            </div>
+            <div class="stat-score-pill">${count > 0 ? `${avg.toFixed(2)} đ` : "—"}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    $("statsFeedbackCount").textContent = `${feedbacks.length} góp ý`;
+    if (feedbacks.length === 0) {
+      $("statsFeedbackList").innerHTML = `<p class="muted-text" style="margin:0;">Chưa có góp ý nào được ghi nhận.</p>`;
+    } else {
+      $("statsFeedbackList").innerHTML = feedbacks
+        .map(
+          (fb) => `
+          <div class="stat-feedback-item">
+            <div class="stat-feedback-meta">${escapeHtml(fb.time)} ${fb.className ? `• ${escapeHtml(fb.className)}` : ""}</div>
+            <div>${escapeHtml(fb.text)}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+  }
+
+  function exportStatsCsv() {
+    if (latestStatsRows.length === 0) {
+      showToast("Chưa có dữ liệu để xuất CSV.");
+      return;
+    }
+    const headers = ["Thời gian gửi", "Lớp", "Học kỳ", ...config.teachers.map((t) => `${t.name} (TB)`), "Góp ý của phụ huynh"];
+    const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const lines = [headers.map(escapeCsv).join(",")];
+    latestStatsRows.forEach((r) => {
+      const row = [
+        r.submittedAt || "",
+        r.className || "",
+        r.term || "",
+        ...config.teachers.map((t) => (r.scores && typeof r.scores[t.name] === "number" ? r.scores[t.name] : "")),
+        r.feedback || ""
+      ];
+      lines.push(row.map(escapeCsv).join(","));
+    });
+    downloadTextFile(
+      `thong-ke-khao-sat-${new Date().toISOString().slice(0, 10)}.csv`,
+      "\uFEFF" + lines.join("\r\n"),
+      "text/csv;charset=utf-8;"
+    );
+  }
+
+  $("openStatsBtn")?.addEventListener("click", () => {
+    switchView("stats");
+    loadAndRenderStats();
+  });
+
+  $("backFromStatsBtn")?.addEventListener("click", () => {
+    if (document.body.dataset.page === "admin") {
+      window.location.href = "index.html";
+      return;
+    }
+    switchView(state.prevViewBeforeStats || "cover");
+  });
+
+  $("refreshStatsBtn")?.addEventListener("click", loadAndRenderStats);
+  $("exportStatsCsvBtn")?.addEventListener("click", exportStatsCsv);
+
+  $("openAdminBtn")?.addEventListener("click", openAdminModal);
+  $("closeAdminBtn")?.addEventListener("click", closeAdminModal);
+  $("cancelAdminBtn")?.addEventListener("click", closeAdminModal);
+  $("adminModal")?.addEventListener("click", (e) => {
     if (e.target === $("adminModal")) closeAdminModal();
   });
 
   // Init
   renderHeaderAndCover();
-  if (new URLSearchParams(window.location.search).get("admin") === "1") {
+  const params = new URLSearchParams(window.location.search);
+  if (document.body.dataset.page === "admin") {
+    if (params.get("edit") === "1") {
+      openAdminModal();
+    }
+    switchView("stats");
+    loadAndRenderStats();
+  } else if (params.get("admin") === "1") {
     openAdminModal();
+  } else if (params.get("stats") === "1") {
+    switchView("stats");
+    loadAndRenderStats();
   }
 })();
