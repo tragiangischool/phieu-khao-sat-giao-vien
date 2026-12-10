@@ -7,6 +7,8 @@ Dự án web khảo sát đánh giá giáo viên dành cho phụ huynh (giao di�
 - **Link Quản lý & Thống kê (nội bộ):** https://tragiangischool.github.io/phieu-khao-sat-giao-vien/admin.html
 - **Repository GitHub:** https://github.com/tragiangischool/phieu-khao-sat-giao-vien
 - **Bảng tính Google Sheets thống kê:** https://docs.google.com/spreadsheets/d/1BmMUisBHUQpkP2ftLt6e5OfWHccfY0UH5B8StNdMDec/edit
+- **Dự án Google Apps Script (Webhook):** https://script.google.com/home/projects/1ct3KlJbmlkcyAagm081aAx2z5P-1a62iqfQuLeatm-D5mfBsRPFMYndW/edit
+- **Nhật ký bàn giao & lịch sử phiên làm việc:** Xem chi tiết tại [LICH-SU-PHIEN-LAM-VIEC.md](./LICH-SU-PHIEN-LAM-VIEC.md)
 
 ## 2. Cấu trúc mã nguồn
 - `index.html`: Trang khảo sát công khai dành cho phụ huynh (không hiển thị nút quản lý/thống kê).
@@ -23,4 +25,4 @@ Dự án web khảo sát đánh giá giáo viên dành cho phụ huynh (giao di�
    git clone https://github.com/tragiangischool/phieu-khao-sat-giao-vien.git
    ```
 3. Mở thư mục `phieu-khao-sat-giao-vien` làm **Workspace** trong Antigravity.
-4. Nhắn Antigravity đọc tệp `README.md` và tiếp tục chỉnh sửa theo nhu cầu của bạn, sau đó `git push` để cập nhật lên GitHub Pages.
+4. Nhắn Antigravity đọc tệp `README.md` và `LICH-SU-PHIEN-LAM-VIEC.md` để nắm đầy đủ ngữ cảnh phiên làm việc trước, sau đó tiếp tục chỉnh sửa theo nhu cầu của bạn và `git push` để cập nhật lên GitHub Pages.
