@@ -30,7 +30,7 @@
        - `doPost(e)`: Nhận kết quả từ `index.html` và ghi vào `TongHop` + `ChiTiet` (có `LockService` chống ghi đè khi nhiều phụ huynh gửi cùng lúc).
        - `doGet()`: Trả về JSON `{ ok: true, rows: [...] }` từ tab `TongHop` để trang `admin.html` hiển thị biểu đồ thống kê trực tiếp.
    - **Web App URL (đã gắn vào `config.js` -> `submission.webhookUrl`):**  
-     `https://script.google.com/macros/s/AKfycbzFPhuwMPP1HhbnZNfJGj5qm7cnZhoWswiyYwxqgOuvFKk_BO-uPxSI4aN5SDWvNrMh/exec`
+     `https://script.google.com/macros/s/AKfycbwtXqFaRnaK9tU1IsqpNJq-dUXOvtVUDpZwP8hDu4L2LqElJe7hWO-cj0zeRvdxpEmq/exec`
 
 ---
 
@@ -124,3 +124,10 @@ Khi ngồi vào máy tính ở nhà, bạn làm theo 4 bước sau:
 - **`admin.html`, `styles.css`:** thẻ "Điểm trung bình theo giáo viên" dạng bảng (cột: #, Giáo viên, Điểm TB từng lớp, Tổng phiếu, Điểm TB chung).
 - **Thông báo về Apps Script** được viết lại rõ nghĩa hơn (phân biệt "script bản cũ" và "không kết nối được Google Sheets").
 - **Quy ước mới:** sau mỗi lượt trò chuyện phải cập nhật `NHAT-KY-TRO-CHUYEN.md` (ngữ cảnh/hỏi đáp) và file này (chi tiết kỹ thuật).
+
+---
+
+## Cập nhật 11/12/2026 - Đổi Web App URL
+- Đổi `submission.webhookUrl` trong `config.js` sang Web App URL mới `.../AKfycbwtXqFaRnaK9tU1IsqpNJq-dUXOvtVUDpZwP8hDu4L2LqElJe7hWO-cj0zeRvdxpEmq/exec` (thay URL cũ `AKfycbzFPhu...`).
+- Tăng `configVersion` từ 3 lên 4 để trình duyệt đã lưu cấu hình cũ tự bỏ URL cũ và nạp lại `config.js`.
+- Lưu ý: link chỉnh sửa dự án Apps Script ở mục 1 có thể là của dự án cũ, cần cập nhật nếu URL mới thuộc dự án khác.

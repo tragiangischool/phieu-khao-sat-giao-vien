@@ -8,6 +8,7 @@ Dự án web khảo sát đánh giá giáo viên dành cho phụ huynh (giao di�
 - **Repository GitHub:** https://github.com/tragiangischool/phieu-khao-sat-giao-vien
 - **Bảng tính Google Sheets thống kê:** https://docs.google.com/spreadsheets/d/1BmMUisBHUQpkP2ftLt6e5OfWHccfY0UH5B8StNdMDec/edit
 - **Dự án Google Apps Script (Webhook):** https://script.google.com/home/projects/1ct3KlJbmlkcyAagm081aAx2z5P-1a62iqfQuLeatm-D5mfBsRPFMYndW/edit
+- **Web App URL hiện dùng (`submission.webhookUrl` trong `config.js`):** https://script.google.com/macros/s/AKfycbwtXqFaRnaK9tU1IsqpNJq-dUXOvtVUDpZwP8hDu4L2LqElJe7hWO-cj0zeRvdxpEmq/exec
 - **Nhật ký bàn giao & lịch sử phiên làm việc:** Xem chi tiết tại [LICH-SU-PHIEN-LAM-VIEC.md](./LICH-SU-PHIEN-LAM-VIEC.md)
 
 ## 2. Cấu trúc mã nguồn

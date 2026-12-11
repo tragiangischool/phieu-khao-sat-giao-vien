@@ -232,33 +232,30 @@
         <div class="tab-panel" id="tab-criteria">
           <div class="admin-class-manager">
             <div class="field">
-              <label for="adminCriteriaGradeSelect">Chọn khối để sửa bộ câu hỏi</label>
-              <select id="adminCriteriaGradeSelect"></select>
+              <label for="adminCriteriaClassSelect">Chọn lớp cần sửa bộ câu hỏi</label>
+              <select id="adminCriteriaClassSelect"></select>
             </div>
-            <p class="muted-text" id="adminCriteriaNote" style="margin:10px 0 0;">
-              Bộ câu hỏi gắn theo khối, áp dụng chung cho mọi lớp trong khối.
-            </p>
+            <div class="admin-class-row" style="margin-top:10px;">
+              <div class="field">
+                <label for="adminCriteriaCopySelect">Hoặc sao chép bộ câu hỏi từ lớp khác</label>
+                <select id="adminCriteriaCopySelect"></select>
+              </div>
+              <div class="admin-class-btns">
+                <button type="button" class="btn btn-secondary btn-sm" id="copyCriteriaBtn">Sao chép sang lớp này</button>
+              </div>
+            </div>
           </div>
 
           <div class="field" style="margin-top:14px;">
-            <label for="adminCriteriaHomeroom">Câu hỏi dành cho Giáo viên chủ nhiệm (<span id="adminCriteriaHomeroomCount">0</span> câu) — mỗi dòng là 1 câu hỏi</label>
+            <label for="adminCriteriaHomeroom">Câu hỏi dành cho GV Chủ nhiệm (<span id="adminCriteriaHomeroomCount">0</span> câu) — mỗi dòng là 1 câu hỏi</label>
             <textarea id="adminCriteriaHomeroom" class="criteria-textarea" rows="10"></textarea>
           </div>
           <div class="field" style="margin-top:14px;">
-            <label for="adminCriteriaSubject">Câu hỏi dành cho Giáo viên bộ môn (<span id="adminCriteriaSubjectCount">0</span> câu) — mỗi dòng là 1 câu hỏi</label>
+            <label for="adminCriteriaSubject">Câu hỏi dành cho GV Bộ môn (<span id="adminCriteriaSubjectCount">0</span> câu) — mỗi dòng là 1 câu hỏi</label>
             <textarea id="adminCriteriaSubject" class="criteria-textarea" rows="10"></textarea>
           </div>
-          <div class="field" id="adminCriteriaBaomauWrap" style="margin-top:14px;">
-            <label for="adminCriteriaBaomau">Câu hỏi dành cho Bảo mẫu (<span id="adminCriteriaBaomauCount">0</span> câu) — mỗi dòng là 1 câu hỏi</label>
-            <textarea id="adminCriteriaBaomau" class="criteria-textarea" rows="10"></textarea>
-          </div>
           <div class="field" style="margin-top:10px;">
-            <small>
-              <strong>Mầm non:</strong> 3 bộ (Chủ nhiệm, Bộ môn, Bảo mẫu).
-              <strong>Tiểu học:</strong> 2 bộ (Chủ nhiệm, Bộ môn) — ô Bảo mẫu sẽ ẩn.
-              Giáo viên chọn chức danh ở tab «Khối, Lớp &amp; Giáo viên» để nhận đúng bộ câu hỏi.
-              Bấm «Lưu thay đổi» để áp dụng trên trình duyệt (bảng chỉnh sửa vẫn mở để sửa tiếp), hoặc «Tải config.js» rồi đưa lên GitHub.
-            </small>
+            <small>Bộ câu hỏi chỉ áp dụng cho lớp đang chọn. Mỗi giáo viên được gắn "GV Chủ nhiệm" hoặc "GV Bộ môn" ở tab Khối, Lớp & Giáo viên. Bấm "Lưu thay đổi" để áp dụng trên trình duyệt này, hoặc "Tải config.js" rồi đưa lên GitHub để áp dụng cho tất cả phụ huynh.</small>
           </div>
         </div>
 
