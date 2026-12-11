@@ -32,7 +32,7 @@ function doPost(e) {
     var teachers = Array.isArray(payload.teachers) ? payload.teachers : [];
 
     // 1. Ghi vào sheet "ThongKeTieuChi" (sẽ tự động tổng hợp lại ở bước cuối)
-    // 2. Ghi vào sheet "ChiTietPhieu" (mỗi giáo viên trong 1 lượt nộp = 1 dòng với đủ 10 cột điểm TC1-TC10, không dùng điểm TB)
+    // 2. Ghi vào sheet "ChiTietPhieu" (mỗi giáo viên trong 1 lượt nộp = 1 dòng, các cột TC 1..TC n; mỗi lớp có thể có số câu hỏi khác nhau nên số cột TC tự mở rộng)
     var detailWideSheet = getOrCreateSheet(ss, "ChiTietPhieu", function (sheet) {
       var headers = [
         "Mã lượt",
@@ -58,6 +58,13 @@ function doPost(e) {
       sheet.setFrozenRows(1);
     });
 
+    var neededCriteria = 10;
+    for (var nIdx = 0; nIdx < teachers.length; nIdx++) {
+      var nScores = Array.isArray(teachers[nIdx].scores) ? teachers[nIdx].scores : [];
+      if (nScores.length > neededCriteria) neededCriteria = nScores.length;
+    }
+    var criteriaCols = ensureCriteriaColumns(detailWideSheet, neededCriteria);
+
     var wideRows = [];
     for (var wIdx = 0; wIdx < teachers.length; wIdx++) {
       var wt = teachers[wIdx];
@@ -70,7 +77,7 @@ function doPost(e) {
         wt.role || "",
         wt.name || ""
       ];
-      for (var cIdx = 0; cIdx < 10; cIdx++) {
+      for (var cIdx = 0; cIdx < criteriaCols; cIdx++) {
         wideRow.push(wScores[cIdx] && wScores[cIdx].score !== undefined ? wScores[cIdx].score : "");
       }
       wideRow.push(payload.feedback || "");
@@ -84,28 +91,40 @@ function doPost(e) {
     }
 
     // 3. Ghi vào sheet "TongHop" (giữ tương thích cho biểu đồ trên admin.html)
+    // Mỗi giáo viên là 1 cột "Tên (Vai trò)"; cột mới được thêm trước cột "Góp ý phụ huynh",
+    // nên nhiều lớp với danh sách giáo viên khác nhau vẫn ghi đúng cột.
     var summarySheet = getOrCreateSheet(ss, "TongHop", function (sheet) {
-      var headers = ["Mã lượt", "Thời gian nộp", "Trường", "Lớp", "Học kỳ"];
-      for (var i = 0; i < teachers.length; i++) {
-        headers.push(teachers[i].name + " (" + teachers[i].role + ")");
-      }
-      headers.push("Góp ý phụ huynh");
+      var headers = ["Mã lượt", "Thời gian nộp", "Trường", "Lớp", "Học kỳ", "Góp ý phụ huynh"];
       sheet.appendRow(headers);
       sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
       sheet.setFrozenRows(1);
     });
 
-    var summaryRow = [
-      submissionId,
-      formattedTime,
-      payload.school || "",
-      payload.className || "",
-      payload.term || ""
-    ];
-    for (var i = 0; i < teachers.length; i++) {
-      summaryRow.push(teachers[i].averageScore);
+    var summaryHeaders = summarySheet.getRange(1, 1, 1, summarySheet.getLastColumn()).getValues()[0];
+    for (var hIdx = 0; hIdx < teachers.length; hIdx++) {
+      var teacherHeader = teachers[hIdx].name + " (" + teachers[hIdx].role + ")";
+      if (summaryHeaders.indexOf(teacherHeader) === -1) {
+        var feedbackCol = summaryHeaders.length; // cột cuối = Góp ý phụ huynh
+        summarySheet.insertColumnBefore(feedbackCol);
+        summarySheet.getRange(1, feedbackCol).setValue(teacherHeader).setFontWeight("bold");
+        summaryHeaders.splice(summaryHeaders.length - 1, 0, teacherHeader);
+      }
     }
-    summaryRow.push(payload.feedback || "");
+
+    var summaryRow = [];
+    for (var sc = 0; sc < summaryHeaders.length; sc++) {
+      summaryRow.push("");
+    }
+    summaryRow[0] = submissionId;
+    summaryRow[1] = formattedTime;
+    summaryRow[2] = payload.school || "";
+    summaryRow[3] = payload.className || "";
+    summaryRow[4] = payload.term || "";
+    for (var i = 0; i < teachers.length; i++) {
+      var colIdx = summaryHeaders.indexOf(teachers[i].name + " (" + teachers[i].role + ")");
+      if (colIdx !== -1) summaryRow[colIdx] = teachers[i].averageScore;
+    }
+    summaryRow[summaryHeaders.length - 1] = payload.feedback || "";
     summarySheet.appendRow(summaryRow);
 
     // 4. Ghi vào sheet "ChiTiet" (dữ liệu thô từng tiêu chí của từng giáo viên)
@@ -164,11 +183,32 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+// Phiên bản API — admin.html dùng để biết script đã cập nhật thống kê tiêu chí chưa
+var SCRIPT_API_VERSION = 3;
+
+function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById("1BmMUisBHUQpkP2ftLt6e5OfWHccfY0UH5B8StNdMDec");
+  var action = e && e.parameter ? String(e.parameter.action || "") : "";
+
+  // ?action=version -> kiểm tra nhanh bản script đang deploy
+  if (action === "version") {
+    return jsonResponse({ ok: true, version: SCRIPT_API_VERSION, features: ["criteria", "summary"] });
+  }
+
+  // ?action=criteria -> thống kê chi tiết từng tiêu chí của từng giáo viên
+  if (action === "criteria") {
+    var items = collectCriteriaStats(ss);
+    return jsonResponse({
+      ok: true,
+      version: SCRIPT_API_VERSION,
+      items: items,
+      count: items.length
+    });
+  }
+
   var sheet = ss.getSheetByName("TongHop");
   if (!sheet || sheet.getLastRow() <= 1) {
-    return jsonResponse({ ok: true, rows: [] });
+    return jsonResponse({ ok: true, version: SCRIPT_API_VERSION, rows: [] });
   }
 
   var values = sheet.getDataRange().getValues();
@@ -200,7 +240,7 @@ function doGet() {
     });
   }
 
-  return jsonResponse({ ok: true, rows: rows });
+  return jsonResponse({ ok: true, version: SCRIPT_API_VERSION, rows: rows });
 }
 
 function capNhatThongKeThuCong() {
@@ -208,12 +248,152 @@ function capNhatThongKeThuCong() {
   rebuildStatsSheet(ss);
 }
 
-function rebuildStatsSheet(ss) {
+// Tổng hợp thành danh sách: mỗi phần tử = 1 tiêu chí của 1 giáo viên trong 1 lớp
+// {className, role, teacher, order, criterion, total, sum, dist: {"10": n, "9": n, ...}}
+// Ưu tiên sheet "ChiTiet" (dạng dài); nếu trống thì đọc sheet "ChiTietPhieu" (dạng rộng).
+function collectCriteriaStats(ss) {
+  var fromLong = collectCriteriaStatsFromChiTiet(ss);
+  if (fromLong.length > 0) return fromLong;
+  return collectCriteriaStatsFromChiTietPhieu(ss);
+}
+
+function collectCriteriaStatsFromChiTiet(ss) {
   var detailSheet = ss.getSheetByName("ChiTiet");
+  if (!detailSheet || detailSheet.getLastRow() <= 1) {
+    return [];
+  }
+
+  var values = detailSheet.getDataRange().getValues();
+  var colHeaders = values[0];
+  var idxClass = colHeaders.indexOf("Lớp");
+  var idxRole = colHeaders.indexOf("Vai trò");
+  var idxTeacher = colHeaders.indexOf("Giáo viên");
+  var idxOrder = colHeaders.indexOf("STT tiêu chí");
+  var idxCriterion = colHeaders.indexOf("Nội dung tiêu chí");
+  var idxScore = colHeaders.indexOf("Điểm");
+
+  if (idxTeacher === -1 || idxOrder === -1 || idxScore === -1) {
+    return [];
+  }
+
+  var map = {};
+  var orderedKeys = [];
+
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    var className = idxClass !== -1 ? String(row[idxClass] || "").trim() : "";
+    var role = idxRole !== -1 ? String(row[idxRole] || "").trim() : "";
+    var teacher = String(row[idxTeacher] || "").trim();
+    var order = Number(row[idxOrder]);
+    var criterion = idxCriterion !== -1 ? String(row[idxCriterion] || "").trim() : "";
+    var score = Number(row[idxScore]);
+
+    if (!teacher || isNaN(order)) {
+      continue;
+    }
+
+    var key = className + "||" + teacher + "||" + (criterion || ("#" + order));
+    if (!map[key]) {
+      map[key] = {
+        className: className,
+        role: role,
+        teacher: teacher,
+        order: order,
+        criterion: criterion || ("Tiêu chí " + order),
+        total: 0,
+        sum: 0,
+        dist: {}
+      };
+      orderedKeys.push(key);
+    }
+
+    var entry = map[key];
+    if (!isNaN(score) && row[idxScore] !== "") {
+      entry.total += 1;
+      entry.sum += score;
+      entry.dist[String(score)] = (entry.dist[String(score)] || 0) + 1;
+    }
+  }
+
+  var result = [];
+  for (var i = 0; i < orderedKeys.length; i++) {
+    result.push(map[orderedKeys[i]]);
+  }
+  return result;
+}
+
+// Fallback: sheet ChiTietPhieu — mỗi dòng 1 GV, các cột TC 1..TC n
+function collectCriteriaStatsFromChiTietPhieu(ss) {
+  var sheet = ss.getSheetByName("ChiTietPhieu");
+  if (!sheet || sheet.getLastRow() <= 1) {
+    return [];
+  }
+
+  var values = sheet.getDataRange().getValues();
+  var headers = values[0];
+  var idxClass = headers.indexOf("Lớp");
+  var idxRole = headers.indexOf("Vai trò");
+  var idxTeacher = headers.indexOf("Giáo viên");
+  if (idxTeacher === -1) return [];
+
+  var tcCols = []; // { colIndex, order }
+  for (var h = 0; h < headers.length; h++) {
+    var m = String(headers[h] || "").match(/^TC\s*(\d+)$/i);
+    if (m) tcCols.push({ col: h, order: Number(m[1]) });
+  }
+  if (tcCols.length === 0) return [];
+
+  var map = {};
+  var orderedKeys = [];
+
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    var className = idxClass !== -1 ? String(row[idxClass] || "").trim() : "";
+    var role = idxRole !== -1 ? String(row[idxRole] || "").trim() : "";
+    var teacher = String(row[idxTeacher] || "").trim();
+    if (!teacher) continue;
+
+    for (var t = 0; t < tcCols.length; t++) {
+      var tc = tcCols[t];
+      var raw = row[tc.col];
+      if (raw === "" || raw === null || raw === undefined) continue;
+      var score = Number(raw);
+      if (isNaN(score)) continue;
+
+      var key = className + "||" + teacher + "||#" + tc.order;
+      if (!map[key]) {
+        map[key] = {
+          className: className,
+          role: role,
+          teacher: teacher,
+          order: tc.order,
+          criterion: "Tiêu chí " + tc.order,
+          total: 0,
+          sum: 0,
+          dist: {}
+        };
+        orderedKeys.push(key);
+      }
+      var entry = map[key];
+      entry.total += 1;
+      entry.sum += score;
+      entry.dist[String(score)] = (entry.dist[String(score)] || 0) + 1;
+    }
+  }
+
+  var result = [];
+  for (var i = 0; i < orderedKeys.length; i++) {
+    result.push(map[orderedKeys[i]]);
+  }
+  return result;
+}
+
+function rebuildStatsSheet(ss) {
   var statsSheet = getOrCreateSheet(ss, "ThongKeTieuChi");
   statsSheet.clearContents();
 
   var headers = [
+    "Lớp",
     "Vai trò",
     "Giáo viên",
     "STT",
@@ -228,90 +408,48 @@ function rebuildStatsSheet(ss) {
   statsSheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
   statsSheet.setFrozenRows(1);
 
-  if (!detailSheet || detailSheet.getLastRow() <= 1) {
-    return;
-  }
-
-  var values = detailSheet.getDataRange().getValues();
-  var colHeaders = values[0];
-  var idxRole = colHeaders.indexOf("Vai trò");
-  var idxTeacher = colHeaders.indexOf("Giáo viên");
-  var idxOrder = colHeaders.indexOf("STT tiêu chí");
-  var idxCriterion = colHeaders.indexOf("Nội dung tiêu chí");
-  var idxScore = colHeaders.indexOf("Điểm");
-
-  if (idxTeacher === -1 || idxOrder === -1 || idxScore === -1) {
-    return;
-  }
-
-  var map = {};
-  var orderedKeys = [];
-
-  for (var r = 1; r < values.length; r++) {
-    var row = values[r];
-    var role = idxRole !== -1 ? String(row[idxRole] || "").trim() : "";
-    var teacher = String(row[idxTeacher] || "").trim();
-    var order = Number(row[idxOrder]);
-    var criterion = idxCriterion !== -1 ? String(row[idxCriterion] || "").trim() : "";
-    var score = Number(row[idxScore]);
-
-    if (!teacher || isNaN(order)) {
-      continue;
-    }
-
-    var key = teacher + "||" + order;
-    if (!map[key]) {
-      map[key] = {
-        role: role,
-        teacher: teacher,
-        order: order,
-        criterion: criterion,
-        total: 0,
-        c10: 0,
-        c9: 0,
-        c8: 0,
-        c7: 0,
-        c0: 0
-      };
-      orderedKeys.push(key);
-    }
-
-    var entry = map[key];
-    if (!entry.criterion && criterion) {
-      entry.criterion = criterion;
-    }
-    if (!isNaN(score)) {
-      entry.total += 1;
-      if (score === 10) entry.c10 += 1;
-      else if (score === 9) entry.c9 += 1;
-      else if (score === 8) entry.c8 += 1;
-      else if (score === 7) entry.c7 += 1;
-      else if (score === 0) entry.c0 += 1;
-    }
-  }
-
-  if (orderedKeys.length === 0) {
+  var items = collectCriteriaStats(ss);
+  if (items.length === 0) {
     return;
   }
 
   var outRows = [];
-  for (var i = 0; i < orderedKeys.length; i++) {
-    var item = map[orderedKeys[i]];
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
     outRows.push([
+      item.className,
       item.role,
       item.teacher,
       item.order,
       item.criterion,
       item.total,
-      item.c10,
-      item.c9,
-      item.c8,
-      item.c7,
-      item.c0
+      item.dist["10"] || 0,
+      item.dist["9"] || 0,
+      item.dist["8"] || 0,
+      item.dist["7"] || 0,
+      item.dist["0"] || 0
     ]);
   }
 
   statsSheet.getRange(2, 1, outRows.length, headers.length).setValues(outRows);
+}
+
+// Đảm bảo sheet ChiTietPhieu có đủ cột "TC 1".."TC n" (chèn thêm trước cột "Góp ý phụ huynh").
+// Trả về tổng số cột TC hiện có.
+function ensureCriteriaColumns(sheet, needed) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var tcCount = 0;
+  for (var i = 0; i < headers.length; i++) {
+    if (/^TC \d+$/.test(String(headers[i]))) tcCount++;
+  }
+  if (tcCount >= needed) return tcCount;
+
+  var feedbackCol = headers.length; // cột cuối = Góp ý phụ huynh
+  sheet.insertColumnsBefore(feedbackCol, needed - tcCount);
+  for (var k = tcCount + 1; k <= needed; k++) {
+    sheet.getRange(1, 6 + k).setValue("TC " + k).setFontWeight("bold");
+  }
+  return needed;
 }
 
 function getOrCreateSheet(ss, name, onCreate) {

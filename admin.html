@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261215" />
+  <link rel="stylesheet" href="styles.css?v=20261220" />
 </head>
 <body data-page="admin">
   <div class="bg-decoration" aria-hidden="true">
@@ -58,13 +58,13 @@
           type="button"
           class="btn-icon-text"
           id="openAdminBtn"
-          title="Chỉnh sửa thông tin trường & danh sách giáo viên"
+          title="Chỉnh sửa phiếu khảo sát & danh sách giáo viên"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
             <circle cx="12" cy="12" r="3"/>
           </svg>
-          <span>Chỉnh sửa GV</span>
+          <span>Chỉnh sửa phiếu & GV</span>
         </button>
 
         <a href="index.html" class="btn-icon-text" style="text-decoration:none;">
@@ -134,10 +134,37 @@
 
       <div class="stats-card">
         <div class="stats-card-header">
-          <h2>Điểm hài lòng trung bình theo giáo viên</h2>
-          <span class="muted-text">Thang điểm tối đa: 10.00</span>
+          <div>
+            <h2>Điểm trung bình theo giáo viên</h2>
+            <span class="muted-text">Giáo viên dạy nhiều lớp được gộp điểm của tất cả các lớp (trung bình theo số phiếu). Thang điểm tối đa: 10.00</span>
+          </div>
+          <div class="field" style="min-width:190px;">
+            <label for="statsSortSelect">Sắp xếp</label>
+            <select id="statsSortSelect">
+              <option value="score">Điểm cao đến thấp</option>
+              <option value="name">Tên A đến Z</option>
+            </select>
+          </div>
         </div>
-        <div class="stats-bars" id="statsTeacherBars"></div>
+        <div id="statsTeacherBars"></div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-card-header">
+          <div>
+            <h2>Thống kê chi tiết từng tiêu chí</h2>
+            <span class="muted-text" id="criteriaStatsNote"></span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportCriteriaCsvBtn">Xuất CSV chi tiết</button>
+        </div>
+        <div class="criteria-filter">
+          <div class="field">
+            <label for="statsTeacherFilter">Xem theo giáo viên (kết hợp với bộ lọc Khối, Lớp ở trên)</label>
+            <select id="statsTeacherFilter"></select>
+          </div>
+        </div>
+        <div class="dist-legend" id="criteriaStatsLegend"></div>
+        <div id="criteriaStatsBody"></div>
       </div>
 
       <div class="stats-card">
@@ -167,6 +194,7 @@
 
       <div class="modal-tabs">
         <button type="button" class="modal-tab active" data-tab="teachers">Khối, Lớp & Giáo viên</button>
+        <button type="button" class="modal-tab" data-tab="criteria">Câu hỏi khảo sát</button>
         <button type="button" class="modal-tab" data-tab="general">Thông tin chung & Webhook</button>
         <button type="button" class="modal-tab" data-tab="responses">Phản hồi cục bộ (<span id="localRespCount">0</span>)</button>
       </div>
@@ -199,6 +227,39 @@
             <button type="button" class="btn btn-primary btn-sm" id="addTeacherBtn">+ Thêm giáo viên</button>
           </div>
           <div class="admin-teacher-list" id="adminTeacherList"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-criteria">
+          <div class="admin-class-manager">
+            <div class="field">
+              <label for="adminCriteriaGradeSelect">Chọn khối để sửa bộ câu hỏi</label>
+              <select id="adminCriteriaGradeSelect"></select>
+            </div>
+            <p class="muted-text" id="adminCriteriaNote" style="margin:10px 0 0;">
+              Bộ câu hỏi gắn theo khối, áp dụng chung cho mọi lớp trong khối.
+            </p>
+          </div>
+
+          <div class="field" style="margin-top:14px;">
+            <label for="adminCriteriaHomeroom">Câu hỏi dành cho Giáo viên chủ nhiệm (<span id="adminCriteriaHomeroomCount">0</span> câu) — mỗi dòng là 1 câu hỏi</label>
+            <textarea id="adminCriteriaHomeroom" class="criteria-textarea" rows="10"></textarea>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label for="adminCriteriaSubject">Câu hỏi dành cho Giáo viên bộ môn (<span id="adminCriteriaSubjectCount">0</span> câu) — mỗi dòng là 1 câu hỏi</label>
+            <textarea id="adminCriteriaSubject" class="criteria-textarea" rows="10"></textarea>
+          </div>
+          <div class="field" id="adminCriteriaBaomauWrap" style="margin-top:14px;">
+            <label for="adminCriteriaBaomau">Câu hỏi dành cho Bảo mẫu (<span id="adminCriteriaBaomauCount">0</span> câu) — mỗi dòng là 1 câu hỏi</label>
+            <textarea id="adminCriteriaBaomau" class="criteria-textarea" rows="10"></textarea>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <small>
+              <strong>Mầm non:</strong> 3 bộ (Chủ nhiệm, Bộ môn, Bảo mẫu).
+              <strong>Tiểu học:</strong> 2 bộ (Chủ nhiệm, Bộ môn) — ô Bảo mẫu sẽ ẩn.
+              Giáo viên chọn chức danh ở tab «Khối, Lớp &amp; Giáo viên» để nhận đúng bộ câu hỏi.
+              Bấm «Lưu thay đổi» để áp dụng trên trình duyệt (bảng chỉnh sửa vẫn mở để sửa tiếp), hoặc «Tải config.js» rồi đưa lên GitHub.
+            </small>
+          </div>
         </div>
 
         <div class="tab-panel" id="tab-general">
@@ -254,7 +315,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261215"></script>
-  <script src="app.js?v=20261215"></script>
+  <script src="config.js?v=20261220"></script>
+  <script src="app.js?v=20261220"></script>
 </body>
 </html>

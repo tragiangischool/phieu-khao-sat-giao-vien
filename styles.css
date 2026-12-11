@@ -1238,6 +1238,23 @@ body {
   background: #fff;
 }
 
+.criteria-textarea {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  background: #fff;
+  resize: vertical;
+  min-height: 160px;
+}
+
+.criteria-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
 .field input:focus,
 .field select:focus {
   outline: none;
@@ -1673,4 +1690,526 @@ body {
   .admin-class-btns {
     justify-content: flex-start;
   }
+}
+
+/* ---- Ảnh giáo viên lớn hơn (tỷ lệ chân dung 4:5) ---- */
+.teacher-avatar-lg {
+  width: 120px;
+  height: 150px;
+  border-radius: 18px;
+}
+
+.avatar-preview-thumb {
+  width: 120px;
+  height: 150px;
+  border-radius: 14px;
+}
+
+.avatar-upload-row {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.avatar-upload-row input[type="text"] {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.teacher-chip-avatar {
+  width: 56px;
+  height: 70px;
+  border-radius: 12px;
+}
+
+.stat-teacher-avatar {
+  width: 48px;
+  height: 60px;
+  border-radius: 10px;
+}
+
+@media (max-width: 720px) {
+  .teacher-avatar-lg {
+    width: 96px;
+    height: 120px;
+  }
+}
+
+/* ---- Thống kê chi tiết từng tiêu chí ---- */
+.criteria-filter {
+  margin-bottom: 12px;
+  max-width: 420px;
+}
+
+.dist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.dist-legend-item i,
+.dist-num i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: baseline;
+}
+
+.criteria-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.criteria-group:last-child {
+  margin-bottom: 0;
+}
+
+.criteria-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.criteria-group-name {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+
+.criteria-group-name small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-left: 6px;
+}
+
+.criteria-group-score {
+  text-align: right;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.criteria-group-score small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.criteria-table-wrap {
+  overflow-x: auto;
+}
+
+.criteria-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.criteria-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.criteria-table td {
+  padding: 12px 14px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.criteria-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.criteria-table .ct-num,
+.criteria-table .ct-count,
+.criteria-table .ct-avg {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.criteria-table .ct-avg {
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.criteria-table .ct-text {
+  min-width: 260px;
+  max-width: 420px;
+  line-height: 1.45;
+}
+
+.criteria-table .ct-dist {
+  min-width: 300px;
+}
+
+.dist-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #eef0f3;
+}
+
+.dist-seg {
+  display: block;
+  height: 100%;
+}
+
+.dist-empty {
+  font-size: 11px;
+  color: var(--ink-muted);
+  padding-left: 8px;
+  line-height: 14px;
+}
+
+.dist-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.dist-num em {
+  font-style: normal;
+  color: var(--ink-muted);
+}
+
+/* ---- Ảnh giáo viên rất lớn trong phiếu khảo sát + số thứ tự câu hỏi ---- */
+.teacher-hero-card {
+  padding: 24px 30px;
+  gap: 24px;
+}
+
+.teacher-hero-left {
+  gap: 30px;
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.teacher-avatar-lg {
+  width: 230px;
+  height: 288px;
+  border-radius: 22px;
+  border-width: 3px;
+}
+
+.teacher-avatar-lg img {
+  cursor: zoom-in;
+}
+
+.teacher-hero-name {
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.teacher-role-tag {
+  font-size: 12.5px;
+}
+
+.teacher-hero-phone {
+  font-size: 14px;
+}
+
+.teacher-hero-status {
+  align-self: flex-start;
+}
+
+.criterion-label {
+  color: var(--primary);
+  font-weight: 800;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.criterion-text {
+  font-size: 15.5px;
+}
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 15, 20, 0.86);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+
+.photo-lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  border-radius: 16px;
+  object-fit: contain;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  background: #fff;
+}
+
+.photo-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.95);
+  color: #222;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* Trang quản lý: ảnh xem trước lớn để dễ kiểm tra khi tải ảnh lên */
+.avatar-preview-thumb {
+  width: 168px;
+  height: 210px;
+  border-radius: 16px;
+}
+
+.teacher-chip-avatar {
+  width: 64px;
+  height: 80px;
+}
+
+@media (max-width: 720px) {
+  .teacher-hero-left {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    gap: 16px;
+  }
+
+  .teacher-avatar-lg {
+    width: min(78vw, 240px);
+    height: min(97vw, 300px);
+  }
+
+  .teacher-hero-name {
+    font-size: 23px;
+  }
+
+  .teacher-hero-status {
+    align-self: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .avatar-preview-thumb {
+    width: 140px;
+    height: 175px;
+  }
+}
+
+/* ---- Bố cục đầu mỗi giáo viên giống mẫu: số thứ tự + tên bên trái, ảnh chân dung lớn bên phải ---- */
+.teacher-hero-card {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 22px 26px;
+  background: #eef1f6;
+  border: 1px solid #dde3ec;
+}
+
+.teacher-hero-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.teacher-order-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.teacher-hero-info .teacher-hero-name {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.teacher-hero-name strong {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.teacher-hero-class {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 17px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.teacher-hero-info .status-counter {
+  margin-top: auto;
+}
+
+.teacher-hero-card .teacher-avatar-lg {
+  width: 210px;
+  height: 315px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  border: 0;
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.3);
+  background: #dfe4ec;
+}
+
+.avatar-preview-thumb {
+  width: 160px;
+  height: 240px;
+  border-radius: 14px;
+}
+
+@media (max-width: 720px) {
+  .teacher-hero-card {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .teacher-hero-card .teacher-avatar-lg {
+    width: min(64vw, 220px);
+    height: min(96vw, 330px);
+  }
+
+  .teacher-hero-info {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .teacher-hero-info .teacher-hero-name {
+    font-size: 19px;
+  }
+
+  .avatar-preview-thumb {
+    width: 130px;
+    height: 195px;
+  }
+}
+
+/* ---- Bảng điểm trung bình theo giáo viên (gộp các lớp) ---- */
+.teacher-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.teacher-summary-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.teacher-summary-table td {
+  padding: 12px 14px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.teacher-summary-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.teacher-summary-table .ts-rank,
+.teacher-summary-table .ts-total {
+  text-align: center;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ts-teacher-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.ts-classes {
+  min-width: 260px;
+}
+
+.ts-class {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 0;
+}
+
+.ts-class-name {
+  flex: 1 1 auto;
+  font-weight: 600;
+}
+
+.ts-class-score {
+  font-weight: 800;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.ts-class-count {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.ts-avg {
+  min-width: 170px;
+}
+
+.ts-avg-value {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.ts-avg-value small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
