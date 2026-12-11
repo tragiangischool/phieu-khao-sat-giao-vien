@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261215" />
 </head>
 <body>
   <div class="bg-decoration" aria-hidden="true">
@@ -69,6 +69,23 @@
               </svg>
             </div>
             <p id="privacyNoteText"></p>
+          </div>
+
+          <div class="class-selector-card" id="parentClassSelectorCard">
+            <div class="class-selector-header">
+              <h2>Chọn Khối & Lớp của con</h2>
+              <span class="muted-text">Danh sách giáo viên sẽ tự động hiển thị theo lớp đã chọn</span>
+            </div>
+            <div class="class-selector-grid">
+              <div class="field">
+                <label for="parentGradeSelect">Khối / Cấp học</label>
+                <select id="parentGradeSelect"></select>
+              </div>
+              <div class="field">
+                <label for="parentClassSelect">Lớp</label>
+                <select id="parentClassSelect"></select>
+              </div>
+            </div>
           </div>
 
           <div class="teacher-preview-block">
@@ -277,7 +294,7 @@
   <!-- Toast notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261214"></script>
-  <script src="app.js?v=20261214"></script>
+  <script src="config.js?v=20261215"></script>
+  <script src="app.js?v=20261215"></script>
 </body>
 </html>

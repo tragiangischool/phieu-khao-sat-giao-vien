@@ -73,6 +73,15 @@ Khi ngồi vào máy tính ở nhà, bạn làm theo 4 bước sau:
 ---
 
 ## 4. Các việc có thể làm tiếp (Gợi ý)
-- Cập nhật ảnh thật của 8 giáo viên vào thư mục `images/` (`gv-1.jpg` ... `gv-8.jpg`) hoặc tải ảnh trực tiếp trong trang `admin.html` rồi xuất lại `config.js`.
+- Cập nhật tên lớp và danh sách giáo viên thật cho các khối Tiểu học (1–5), THCS (6–9), THPT (10–12) trong `admin.html` → **Tải `config.js`** rồi cập nhật lên GitHub để áp dụng chung cho tất cả phụ huynh.
+- Cập nhật ảnh thật của giáo viên vào thư mục `images/` hoặc tải ảnh trực tiếp trong trang `admin.html` rồi xuất lại `config.js`.
 - Điền thử 1–2 phiếu khảo sát trên link công khai, kiểm tra hiển thị trên `admin.html` và Google Sheets, sau đó xóa dòng thử trước khi gửi chính thức cho phụ huynh.
 - (Tùy chọn) Đặt mã PIN / mật khẩu đơn giản cho trang `admin.html` nếu không muốn người lạ biết đường dẫn mở xem trang quản lý.
+
+---
+
+## 5. Cập nhật phiên 11/12/2026
+- Đã khôi phục đầy đủ `app.js` (bị ghi đè ở commit `6718aa0`) và giữ tính năng đồng bộ cấu hình giữa `admin.html` và `index.html`.
+- Bổ sung hệ thống **Khối → Lớp → Giáo viên** gồm 4 khối: **Mầm non** (Kindy 5.2, 4.1, 3.1), **Tiểu học** (1A–5A), **Trung học cơ sở** (6A–9A), **Trung học phổ thông** (10A–12A).
+- Trên `index.html`: Phụ huynh chọn Khối & Lớp trước khi bắt đầu khảo sát; danh sách giáo viên tự động thay đổi theo lớp.
+- Trên `admin.html`: Có thể chọn Khối, thêm/xóa lớp, sửa trực tiếp tên lớp, thêm/sửa/xóa giáo viên theo từng lớp, và lọc thống kê theo Khối hoặc từng Lớp.

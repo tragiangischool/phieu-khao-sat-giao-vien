@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261213" />
+  <link rel="stylesheet" href="styles.css?v=20261215" />
 </head>
 <body data-page="admin">
   <div class="bg-decoration" aria-hidden="true">
@@ -119,6 +119,17 @@
         </div>
       </div>
 
+      <div class="stats-filter-bar">
+        <div class="field">
+          <label for="statsGradeFilter">Lọc theo Khối</label>
+          <select id="statsGradeFilter"></select>
+        </div>
+        <div class="field">
+          <label for="statsClassFilter">Lọc theo Lớp</label>
+          <select id="statsClassFilter"></select>
+        </div>
+      </div>
+
       <div class="stats-kpi-grid" id="statsKpiGrid"></div>
 
       <div class="stats-card">
@@ -155,15 +166,36 @@
       </div>
 
       <div class="modal-tabs">
-        <button type="button" class="modal-tab active" data-tab="teachers">Danh sách giáo viên</button>
+        <button type="button" class="modal-tab active" data-tab="teachers">Khối, Lớp & Giáo viên</button>
         <button type="button" class="modal-tab" data-tab="general">Thông tin chung & Webhook</button>
         <button type="button" class="modal-tab" data-tab="responses">Phản hồi cục bộ (<span id="localRespCount">0</span>)</button>
       </div>
 
       <div class="modal-body">
         <div class="tab-panel active" id="tab-teachers">
+          <div class="admin-class-manager">
+            <div class="admin-class-row">
+              <div class="field">
+                <label for="adminGradeSelect">Chọn Khối</label>
+                <select id="adminGradeSelect"></select>
+              </div>
+              <div class="field">
+                <label for="adminClassSelect">Chọn Lớp cần chỉnh sửa</label>
+                <select id="adminClassSelect"></select>
+              </div>
+              <div class="admin-class-btns">
+                <button type="button" class="btn btn-secondary btn-sm" id="addClassBtn">+ Thêm lớp</button>
+                <button type="button" class="btn btn-danger-ghost btn-sm" id="deleteClassBtn">Xóa lớp</button>
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="adminClassNameInput">Tên lớp đang chọn (chỉnh sửa trực tiếp tại đây)</label>
+              <input type="text" id="adminClassNameInput" placeholder="VD: LỚP KINDY 5.2 hoặc LỚP 1A1" />
+            </div>
+          </div>
+
           <div class="panel-toolbar">
-            <span class="muted-text">Kéo hoặc bấm mũi tên để đổi thứ tự hiển thị</span>
+            <span class="muted-text" id="adminTeacherToolbarTitle">Danh sách giáo viên của lớp</span>
             <button type="button" class="btn btn-primary btn-sm" id="addTeacherBtn">+ Thêm giáo viên</button>
           </div>
           <div class="admin-teacher-list" id="adminTeacherList"></div>
@@ -222,7 +254,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261214"></script>
-  <script src="app.js?v=20261214"></script>
+  <script src="config.js?v=20261215"></script>
+  <script src="app.js?v=20261215"></script>
 </body>
 </html>
